@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+
+# Kotlin
+.kotlin/
+
+# IntelliJ
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated archives
+*.jar
+*.war
+*.zip
+
+# Temporary files
+*.tmp
+*.temp
+*.gif
+
+# VS Code (if used)
+.vscode/
+
+# Local environment files
+.env
+
+# Generated outputs from simulations
+output/
+results/
+data/generated/
+
+# Java/Kotlin compiled classes
+*.class
+out/
+
+# Misc
+hs_err_pid*
+replay_pid*

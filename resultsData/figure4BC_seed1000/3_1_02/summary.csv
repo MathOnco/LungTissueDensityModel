@@ -1,0 +1,2 @@
+job_id,density,mutation_probability,replicate,seed,days,occupied_voxels,reached_target,tumor_population,sampling_interval,initial_cells
+3_1_02,0.7,0.010000000,2,459102,3403,13506,true,8814803849,20,1000

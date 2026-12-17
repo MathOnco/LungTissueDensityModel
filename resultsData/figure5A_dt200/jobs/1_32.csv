@@ -1,0 +1,2 @@
+start,replicate,seed,stopping_day,occupied_voxels,reached_target,total_tumor_population,a0_g0,a0_g1,a0_g2,a0_g3,a0_g4,a1_g0,a1_g1,a1_g2,a1_g3,a1_g4,a2_g0,a2_g1,a2_g2,a2_g3,a2_g4,a3_g0,a3_g1,a3_g2,a3_g3,a3_g4,a4_g0,a4_g1,a4_g2,a4_g3,a4_g4
+low,32,5500132,2907,13507,true,4620783100,3873434447,225136139,2953635,18429,34,450437888,55763211,2878611,13748,84,5696580,4347473,48379,213,0,25727,28316,106,0,0,50,30,0,0,0

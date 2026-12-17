@@ -1,0 +1,2 @@
+case_index,angiogenesis,glycolysis,division_rate,movement_rate,seed,stopping_day,reached_target,layer_0,layer_1,layer_2,layer_3,layer_4
+1,0,0,-1.0,-3.0,375000649,34,true,0.18723941528925608,0.3098740968660968,0.4591720044843048,0.5831378396226414,0.6792660476190477

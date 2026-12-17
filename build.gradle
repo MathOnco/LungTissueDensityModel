@@ -1,0 +1,137 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+// Historical sources are retained but excluded from the active Java build.
+sourceSets {
+    main {
+        java {
+            srcDir 'core'
+            include 'HAL/**'
+            include 'sharedmodel/**'
+        }
+    }
+}
+
+dependencies {
+    implementation 'net.sf.py4j:py4j:0.10.9.9'
+    def lwjglVersion = '3.3.6'
+    implementation platform("org.lwjgl:lwjgl-bom:${lwjglVersion}")
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-opengl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+
+    runtimeOnly 'org.lwjgl:lwjgl::natives-windows'
+    runtimeOnly 'org.lwjgl:lwjgl-opengl::natives-windows'
+    runtimeOnly 'org.lwjgl:lwjgl-glfw::natives-windows'
+    runtimeOnly 'org.lwjgl:lwjgl::natives-macos'
+    runtimeOnly 'org.lwjgl:lwjgl-opengl::natives-macos'
+    runtimeOnly 'org.lwjgl:lwjgl-glfw::natives-macos'
+    runtimeOnly 'org.lwjgl:lwjgl::natives-macos-arm64'
+    runtimeOnly 'org.lwjgl:lwjgl-opengl::natives-macos-arm64'
+    runtimeOnly 'org.lwjgl:lwjgl-glfw::natives-macos-arm64'
+}
+
+application {
+    mainClass = 'sharedmodel.Figure2CWoundHealing'
+}
+
+tasks.withType(JavaExec).configureEach {
+    standardOutput = System.out
+    errorOutput = System.err
+    ignoreExitValue = false
+    workingDir = project.projectDir
+    maxHeapSize = '2g'
+}
+
+// Positional experiment arguments are supplied by Python via -PexperimentArgs,
+// with @@ as the delimiter to avoid Windows shell escaping issues.
+def configureExperiment = { task, main, defaults ->
+    task.group = 'experiments'
+    task.classpath = sourceSets.main.runtimeClasspath
+    task.mainClass = main
+    def supplied = providers.gradleProperty('experimentArgs').orNull
+    task.args(*(supplied != null ? supplied.split('@@', -1).toList() : defaults))
+}
+
+tasks.register('figure2c', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure2CWoundHealing',
+        ['patientData/example.txt', 'resultsData/figure2C/wound_healing.csv', '605'])
+}
+tasks.register('figure2cCenter90', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure2CWoundHealing',
+        ['patientData/example.txt', 'resultsData/figure2C/center90.csv', '20000', 'true'])
+}
+tasks.register('sharedHomeostasis', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.HomeostasisTest',
+        ['resultsData/homeostasis/homeostasis.csv', '365', '8'])
+}
+
+tasks.register('figure2d', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure2DTumorGrowth',
+        ['patientData/example.txt', 'resultsData/figure2D/tumor_growth.csv', '1500',
+         'resultsData/figure2D'])
+}
+
+// Figure 3A: 150 independent simulations in a Java fixed thread pool.
+tasks.register('figure3a', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure3AHeatmaps',
+        ['resultsData/figure3A_dt200/heatmap_replicates.csv', '30', '13500', '50000'])
+}
+
+tasks.register('figure3bc', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure3BCProfiles',
+        ['resultsData/figure3BC_fixed', '30', '4200', '10000'])
+}
+
+tasks.register('figure4', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure4Batch',
+        ['A', 'resultsData/figure4A_seed1000', '10', '0'])
+    maxHeapSize = '8g'
+}
+
+tasks.register('figure4bc', JavaExec) {
+    standardInput = System.in
+    configureExperiment(delegate, 'sharedmodel.Figure4BC',
+        ['resultsData/figure4BC_seed1000', '0', '30', '10000', '13500', '20', '1000'])
+    maxHeapSize = '8g'
+}
+
+tasks.register('figure6', JavaExec) {
+    standardInput = System.in
+    configureExperiment(delegate, 'sharedmodel.Figure6',
+        ['patientData/patientRows.csv', 'patientData/HalTumors', 'resultsData/figure6_old_endo_death', '0'])
+    maxHeapSize = '8g'
+}
+
+tasks.register('figure3aJobs', JavaExec) {
+    standardInput = System.in
+    configureExperiment(delegate, 'sharedmodel.Figure3AJobs',
+        ['resultsData/figure3A_dt200/jobs', '30', '13500', '50000', '0'])
+    maxHeapSize = '8g'
+}
+
+
+tasks.register('figure5aJobs', JavaExec) {
+    standardInput = System.in
+    configureExperiment(delegate, 'sharedmodel.Figure5AJobs',
+        ['patientData/ScaledLung.csv', 'resultsData/figure5A_dt200/jobs', '0', '1000000'])
+    maxHeapSize = '8g'
+}
+
+tasks.register('figure5bJobs', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.Figure5BJobs',
+        ['patientData/ScaledLung.csv', 'resultsData/figure5B_dt200/jobs', '0', '1000000'])
+    maxHeapSize = '8g'
+}
+
+tasks.register('watchTumor', JavaExec) {
+    configureExperiment(delegate, 'sharedmodel.WatchTumor', ['0.0', '0.5'])
+}
